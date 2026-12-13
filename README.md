@@ -34,4 +34,5 @@ vagrant up
 
 Проверим маршрут по умолчанию в интернет
 ```
+
 <img width="989" height="183" alt="3" src="https://github.com/user-attachments/assets/1ae124e4-e9f9-404c-ab51-2861faa23ff3" />
