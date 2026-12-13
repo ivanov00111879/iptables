@@ -1,0 +1,31 @@
+*nat
+:PREROUTING ACCEPT [0:0]
+:INPUT ACCEPT [0:0]
+:OUTPUT ACCEPT [0:0]
+:POSTROUTING ACCEPT [0:0]
+-A POSTROUTING ! -d 192.168.0.0/16 -o enp0s3 -j MASQUERADE
+COMMIT
+
+*filter
+:INPUT DROP [0:0]
+:FORWARD ACCEPT [0:0]
+:OUTPUT ACCEPT [0:0]
+:STEP_A - [0:0]
+:STEP_B - [0:0]
+
+-A INPUT -i lo -j ACCEPT
+-A INPUT -p icmp -j ACCEPT
+-A INPUT -m conntrack --ctstate ESTABLISHED,RELATED -j ACCEPT
+-A INPUT -i enp0s3 -p tcp --dport 22 -j ACCEPT
+
+-A INPUT -i eth1 -p tcp --dport 22 -m recent --rcheck --seconds 30 --name PASS3 -j ACCEPT
+-A INPUT -i eth1 -p tcp -m recent --name PASS3 --remove -j DROP
+-A INPUT -i eth1 -p tcp --dport 9991 -m recent --rcheck --name PASS2 -j STEP_B
+-A INPUT -i eth1 -p tcp -m recent --name PASS2 --remove -j DROP
+-A INPUT -i eth1 -p tcp --dport 7777 -m recent --rcheck --name PASS1 -j STEP_A
+-A INPUT -i eth1 -p tcp -m recent --name PASS1 --remove -j DROP
+-A INPUT -i eth1 -p tcp --dport 8881 -m recent --name PASS1 --set -j DROP
+
+-A STEP_A -m recent --name PASS2 --set -j DROP
+-A STEP_B -m recent --name PASS3 --set -j DROP
+COMMIT
